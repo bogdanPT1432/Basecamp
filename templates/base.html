@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BaseCamp — Оренда спорядження{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">⛺ BaseCamp</a>
+        <nav>
+            <a href="/">Каталог</a>
+            <a href="/reviews">Відгуки</a>
+            {% if user %}
+                {% if user.is_admin %}
+                    <a href="/admin">Адмін-панель</a>
+                    <a href="/admin/stats">Статистика</a>
+                {% else %}
+                    <a href="/profile">Профіль і заявки</a>
+                {% endif %}
+                <form action="/logout" method="post" style="display:inline;">
+                    <button type="submit">Вийти ({{ user.username }})</button>
+                </form>
+            {% else %}
+                <a href="/login">Увійти</a>
+                <a href="/register">Реєстрація</a>
+            {% endif %}
+        </nav>
+    </header>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+    <footer>
+        BaseCamp — Сервіс прокату туристичного та кемпінгового спорядження · 2026
+    </footer>
+</body>
+</html>

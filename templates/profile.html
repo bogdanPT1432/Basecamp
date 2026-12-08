@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Профіль та заявки — BaseCamp{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom: 22px;">
+    <h2>Особистий кабінет: {{ user.username }}</h2>
+    <p style="color: var(--muted);">Email: {{ user.email }}</p>
+    {% if message %}<div class="alert-success" style="margin-top: 12px;">{{ message }}</div>{% endif %}
+
+    <div class="tg-box">
+        <strong>Telegram-сповіщення:</strong>
+        {% if user.telegram_chat_id %}
+            <p style="color: var(--primary); font-weight: 600; margin-top: 6px;">
+                ✅ Telegram прив'язано (Chat ID: {{ user.telegram_chat_id }}). Ти отримуватимеш сповіщення про зміни статусів та талони.
+            </p>
+        {% elif user.telegram_link_code %}
+            <p style="margin-top: 6px;">Щоб отримувати сповіщення у Telegram, надішли цей 6-символьний код у бота
+                {% if bot_username %}<a href="https://t.me/{{ bot_username }}" target="_blank">@{{ bot_username }}</a>{% else %}<strong>@BaseCampRentalBot</strong>{% endif %}:
+            </p>
+            <span class="link-code">{{ user.telegram_link_code }}</span>
+        {% else %}
+            <p style="margin-top: 6px; color: var(--muted);">
+                Для прив'язки Telegram згенеруй новий код або звернись до адміністратора.
+            </p>
+            <form method="post" action="/profile/regenerate-code" style="margin-top: 10px;">
+                <button type="submit" class="btn">Згенерувати новий код прив'язки</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<h2 style="margin-bottom: 14px;">Мої заявки на оренду</h2>
+{% if requests %}
+    {% for req in requests %}
+        <div class="card" style="margin-bottom: 18px;">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                <div>
+                    <h3>Заявка {{ req.request_number }} — {{ req.gear.name }}</h3>
+                    <p style="color: var(--muted); font-size: 0.95rem;">
+                        Період: <strong>{{ req.start_date }}</strong> — <strong>{{ req.end_date }}</strong> |
+                        Сума: <strong>{{ req.total_price }} грн</strong>
+                    </p>
+                </div>
+                <div>
+                    <span class="status-badge {% if req.status == 'чекає на обробку' %}status-pending{% endif %}">
+                        {{ req.status }}
+                    </span>
+                </div>
+            </div>
+
+            {% if req.comment %}
+                <p style="margin-bottom: 8px;"><strong>Коментар:</strong> {{ req.comment }}</p>
+            {% endif %}
+
+            {% if req.photo_url %}
+                <div style="margin: 10px 0;">
+                    <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: 4px;">Прикріплене фото:</p>
+                    <img src="{{ req.photo_url }}" alt="Фото до заявки" style="max-width: 240px; border-radius: 8px; border: 1px solid var(--border);">
+                </div>
+            {% endif %}
+
+            {% if req.responses %}
+                <div style="margin-top: 12px; padding: 12px; background: var(--surface-soft); border-radius: 8px;">
+                    <strong>Відповіді менеджера:</strong>
+                    {% for resp in req.responses %}
+                        <p style="margin-top: 6px; font-size: 0.95rem;">• {{ resp.message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if req.ticket %}
+                <div style="margin-top: 12px; padding: 14px; background: var(--primary-light); border-radius: 8px; color: var(--primary);">
+                    <strong>Талон оренди сформовано</strong>
+                    <p style="margin-top: 6px;"><strong>Стан та комплектація:</strong> {{ req.ticket.condition_report }}</p>
+                    <p style="margin-top: 4px;"><strong>Умови застави / гарантії:</strong> {{ req.ticket.warranty_terms }}</p>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p>У тебе ще немає оформлених заявок. Перейди до <a href="/">каталогу</a>, щоб обрати спорядження.</p>
+    </div>
+{% endif %}
+{% endblock %}

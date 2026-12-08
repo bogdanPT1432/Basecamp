@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Відгуки клієнтів — BaseCamp{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom: 22px;">
+    <h2>Відгуки клієнтів BaseCamp</h2>
+    <p style="color: var(--muted);">Реальні враження мандрівників після завершеної оренди спорядження.</p>
+    {% if message %}<div class="alert-success" style="margin-top: 12px;">{{ message }}</div>{% endif %}
+    {% if error %}<div class="alert-error" style="margin-top: 12px;">{{ error }}</div>{% endif %}
+
+    {% if can_write %}
+        <form method="post" action="/reviews" style="margin-top: 16px; background: var(--surface-soft); padding: 16px; border-radius: 10px;">
+            <div class="form-group">
+                <label>Оцінка (від 1 до 5)</label>
+                <select name="rating">
+                    <option value="5">5 — Відмінно</option>
+                    <option value="4">4 — Добре</option>
+                    <option value="3">3 — Нормально</option>
+                    <option value="2">2 — Посередньо</option>
+                    <option value="1">1 — Погано</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Ваш відгук</label>
+                <textarea name="comment" rows="3" placeholder="Поділіться враженнями про спорядження..." required></textarea>
+            </div>
+            <button type="submit" class="btn">Опублікувати відгук</button>
+        </form>
+    {% endif %}
+</div>
+
+{% if reviews %}
+    {% for rev in reviews %}
+        <div class="card" style="margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between;">
+                <strong>{{ rev.author }}</strong>
+                <span class="category-tag">Оцінка: {{ rev.rating }}/5</span>
+            </div>
+            <p style="margin-top: 8px;">{{ rev.comment }}</p>
+            <small style="color: var(--muted);">{{ rev.created_at }}</small>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p style="color: var(--muted);">Поки що відгуків немає. Залишити відгук може користувач після завершення першої заявки.</p>
+    </div>
+{% endif %}
+{% endblock %}

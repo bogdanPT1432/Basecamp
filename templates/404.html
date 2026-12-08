@@ -1,0 +1,10 @@
+<!-- templates/404.html -->
+{% extends "base.html" %}
+{% block title %}404 — Сторінку не знайдено{% endblock %}
+{% block content %}
+<div class="card" style="text-align: center; max-width: 520px; margin: 40px auto;">
+    <h2>404 — Сторінку не знайдено</h2>
+    <p style="color: var(--muted); margin: 12px 0 20px;">{{ detail }}</p>
+    <a href="/BaseCamp/static" class="btn">Повернутися до каталогу</a>
+</div>
+{% endblock %}

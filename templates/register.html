@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Реєстрація — BaseCamp{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 480px; margin: 0 auto;">
+    <h2 style="margin-bottom: 16px;">Реєстрація в BaseCamp</h2>
+    {% if error %}<div class="alert-error">{{ error }}</div>{% endif %}
+    {% if message %}<div class="alert-success">{{ message }}</div>{% endif %}
+
+    {% if telegram_link_code %}
+        <div class="tg-box" style="margin-bottom: 18px;">
+            <strong>Твій 6-символьний код прив'язки Telegram:</strong><br>
+            <span class="link-code">{{ telegram_link_code }}</span>
+            <p style="font-size: 0.92rem; color: var(--muted); margin-top: 6px;">
+                Відкрий бота
+                {% if bot_username %}
+                    <a href="https://t.me/{{ bot_username }}" target="_blank">@{{ bot_username }}</a>
+                {% else %}
+                    <strong>@BaseCampRentalBot</strong>
+                {% endif %}
+                у Telegram і надішли цей код одним повідомленням.
+            </p>
+            <a href="/login" class="btn" style="margin-top: 12px; width: 100%;">Перейти до входу</a>
+        </div>
+    {% else %}
+        <form method="post" action="/register">
+            <div class="form-group">
+                <label>Логін</label>
+                <input type="text" name="username" required minlength="3">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" name="password" required minlength="6">
+            </div>
+            <button type="submit" class="btn" style="width:100%;">Зареєструватися</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

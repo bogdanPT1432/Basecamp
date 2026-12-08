@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}BaseCamp — Каталог спорядження{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>BaseCamp — Прокат туристичного та кемпінгового спорядження</h1>
+    <p>Обирай спорядження для гір і кемпінгу, бронюй потрібні дати онлайн та отримуй миттєві сповіщення у Telegram-боті.</p>
+</div>
+
+{% if message %}
+    <div class="alert-success">{{ message }}</div>
+{% endif %}
+
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+    <h2>Доступне спорядження</h2>
+    <div id="category-filters" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn" onclick="filterGear('all')">Усі</button>
+    </div>
+</div>
+
+<div class="gear-grid" id="gear-grid">
+    {% for item in gear_items %}
+        <div class="gear-card" data-category="{{ item.category }}">
+            <div>
+                <span class="category-tag">{{ item.category }}</span>
+                <h3 style="margin: 4px 0 8px;">{{ item.name }}</h3>
+                <p style="color: var(--muted); font-size: 0.94rem;">{{ item.description }}</p>
+            </div>
+            <div>
+                <div class="price-tag">{{ item.price_per_day }} грн / доба</div>
+                {% if item.is_available %}
+                    {% if user %}
+                        <a href="/rent/{{ item.id }}" class="btn" style="width: 100%;">Орендувати</a>
+                    {% else %}
+                        <a href="/login" class="btn btn-secondary" style="width: 100%;">Увійдіть для оренди</a>
+                    {% endif %}
+                {% else %}
+                    <span style="color: var(--danger-text); font-weight: 600;">Недоступно</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<script>
+    const cards = Array.from(document.querySelectorAll('.gear-card'));
+    const categories = [...new Set(cards.map(c => c.dataset.category).filter(Boolean))];
+    const filterBox = document.getElementById('category-filters');
+    categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-secondary';
+        btn.textContent = cat;
+        btn.onclick = () => filterGear(cat);
+        filterBox.appendChild(btn);
+    });
+
+    function filterGear(cat) {
+        cards.forEach(card => {
+            card.style.display = (cat === 'all' || card.dataset.category === cat) ? 'flex' : 'none';
+        });
+    }
+</script>
+{% endblock %}

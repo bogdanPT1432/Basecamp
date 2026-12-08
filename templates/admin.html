@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Адмін-панель — BaseCamp{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom: 20px;">
+    <h2>Панель керування заявками BaseCamp</h2>
+    {% if message %}<div class="alert-success" style="margin-top: 12px;">{{ message }}</div>{% endif %}
+    {% if error %}<div class="alert-error" style="margin-top: 12px;">{{ error }}</div>{% endif %}
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 16px;">
+        <div style="background: #f4f6f5; padding: 12px; border-radius: 8px;">
+            <div style="font-size: 0.85rem; color: #4a5550;">Усього заявок</div>
+            <div style="font-size: 1.4rem; font-weight: bold;">{{ stats.total }}</div>
+        </div>
+        <div style="background: #f4f6f5; padding: 12px; border-radius: 8px;">
+            <div style="font-size: 0.85rem; color: #4a5550;">Чекають</div>
+            <div style="font-size: 1.4rem; font-weight: bold;">{{ stats.pending }}</div>
+        </div>
+        <div style="background: #f4f6f5; padding: 12px; border-radius: 8px;">
+            <div style="font-size: 0.85rem; color: #4a5550;">В обробці</div>
+            <div style="font-size: 1.4rem; font-weight: bold;">{{ stats.in_progress }}</div>
+        </div>
+        <div style="background: #f4f6f5; padding: 12px; border-radius: 8px;">
+            <div style="font-size: 0.85rem; color: #4a5550;">Завершено</div>
+            <div style="font-size: 1.4rem; font-weight: bold;">{{ stats.completed }}</div>
+        </div>
+        <div style="background: #d8f3dc; padding: 12px; border-radius: 8px; color: #1b4332;">
+            <div style="font-size: 0.85rem;">Сума замовлень</div>
+            <div style="font-size: 1.4rem; font-weight: bold;">{{ stats.revenue }} грн</div>
+        </div>
+    </div>
+</div>
+
+{% for req in requests %}
+    <div class="card" style="margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div>
+                <h3>{{ req.request_number }} — {{ req.gear.name }}</h3>
+                <p style="color: #4a5550; font-size: 0.95rem;">
+                    Клієнт: <strong>{{ req.user.username }}</strong> ({{ req.user.email }}) |
+                    Дати: <strong>{{ req.start_date }}</strong> — <strong>{{ req.end_date }}</strong> |
+                    Сума: <strong>{{ req.total_price }} грн</strong>
+                </p>
+            </div>
+            <div>
+                <span style="background: #e9f5ee; color: #1b4332; padding: 6px 12px; border-radius: 6px; font-weight: 600;">
+                    {{ req.status }}
+                </span>
+            </div>
+        </div>
+
+        {% if req.comment %}
+            <p style="margin-top: 8px;"><strong>Коментар клієнта:</strong> {{ req.comment }}</p>
+        {% endif %}
+
+        {% if req.photo_url %}
+            <div style="margin-top: 10px;">
+                <img src="{{ req.photo_url }}" alt="Фото заявки" style="max-width: 220px; border-radius: 8px; border: 1px solid #cbd5d0;">
+            </div>
+        {% endif %}
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px;">
+            <form method="post" action="/admin/requests/{{ req.id }}/status" style="background: #f8faf9; padding: 12px; border-radius: 8px;">
+                <label>Змінити статус</label>
+                <div style="display: flex; gap: 8px;">
+                    <select name="new_status">
+                        <option value="чекає на обробку" {% if req.status == "чекає на обробку" %}selected{% endif %}>чекає на обробку</option>
+                        <option value="в обробці" {% if req.status == "в обробці" %}selected{% endif %}>в обробці</option>
+                        <option value="завершений" {% if req.status == "завершений" %}selected{% endif %}>завершений</option>
+                    </select>
+                    <button type="submit" class="btn">Зберегти</button>
+                </div>
+            </form>
+
+            <form method="post" action="/admin/requests/{{ req.id }}/respond" style="background: #f8faf9; padding: 12px; border-radius: 8px;">
+                <label>Відповідь / нотатка менеджера</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" name="message_text" placeholder="Написати відповідь клієнту..." required>
+                    <button type="submit" class="btn">Надіслати</button>
+                </div>
+            </form>
+        </div>
+
+        <form method="post" action="/admin/requests/{{ req.id }}/complete" style="margin-top: 14px; background: #eef6f1; padding: 14px; border-radius: 8px;">
+            <strong style="display: block; margin-bottom: 8px;">Завершити заявку та сформувати талон оренди</strong>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;">
+                <input type="text" name="condition_report" value="{{ req.ticket.condition_report if req.ticket else 'Повна комплектація, спорядження справне' }}" required>
+                <input type="text" name="warranty_terms" value="{{ req.ticket.warranty_terms if req.ticket else 'Заставу повернуто в повному обсязі, претензій немає' }}" required>
+            </div>
+            <button type="submit" class="btn" style="margin-top: 10px;">Сформувати талон і завершити</button>
+        </form>
+    </div>
+{% endfor %}
+{% endblock %}

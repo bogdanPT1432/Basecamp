@@ -1,0 +1,10 @@
+<!-- templates/500.html -->
+{% extends "base.html" %}
+{% block title %}500 — Помилка сервера{% endblock %}
+{% block content %}
+<div class="card" style="text-align: center; max-width: 520px; margin: 40px auto;">
+    <h2>500 — Внутрішня помилка сервера</h2>
+    <p style="color: var(--muted); margin: 12px 0 20px;">{{ detail }}</p>
+    <a href="/" class="btn">На головну</a>
+</div>
+{% endblock %}

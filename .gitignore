@@ -1,0 +1,29 @@
+# Віртуальне середовище
+venv/
+.venv/
+env/
+ENV/
+
+# Кеш Python та білди
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Секрети та локальні налаштування
+.env
+
+# Локальна база даних і завантажені фото користувачів
+*.db
+*.sqlite
+*.sqlite3
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Системні та редакторські файли
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

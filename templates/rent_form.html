@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Оренда: {{ gear.name }} — BaseCamp{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 560px; margin: 0 auto;">
+    <h2 style="margin-bottom: 6px;">Оформлення заявки на оренду</h2>
+    <p style="color: #4a5550; margin-bottom: 16px;"><strong>{{ gear.name }}</strong> ({{ gear.price_per_day }} грн / доба)</p>
+
+    {% if error %}<div class="alert-error">{{ error }}</div>{% endif %}
+
+    <form method="post" action="/rent/{{ gear.id }}" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>Дата початку оренди</label>
+            <input type="date" name="start_date" min="{{ today }}" required>
+        </div>
+        <div class="form-group">
+            <label>Дата завершення оренди</label>
+            <input type="date" name="end_date" min="{{ today }}" required>
+        </div>
+        <div class="form-group">
+            <label>Коментар / побажання</label>
+            <textarea name="comment" rows="3" placeholder="Наприклад: потрібен додатковий ремкомплект або уточнення щодо видачі"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Фотографія (документ або стан/комплектація, JPG/PNG/WEBP)</label>
+            <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp">
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Подати заявку</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Статистика оренди — BaseCamp{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom: 16px;">Аналітика та статистика BaseCamp</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+        <div style="background: var(--surface-soft); padding: 16px; border-radius: 10px;">
+            <div style="color: var(--muted); font-size: 0.9rem;">Активні заявки</div>
+            <div style="font-size: 1.6rem; font-weight: 800;">{{ active_count }}</div>
+        </div>
+        <div style="background: var(--surface-soft); padding: 16px; border-radius: 10px;">
+            <div style="color: var(--muted); font-size: 0.9rem;">Чекають на обробку</div>
+            <div style="font-size: 1.6rem; font-weight: 800;">{{ by_status["чекає на обробку"] }}</div>
+        </div>
+        <div style="background: var(--surface-soft); padding: 16px; border-radius: 10px;">
+            <div style="color: var(--muted); font-size: 0.9rem;">В обробці</div>
+            <div style="font-size: 1.6rem; font-weight: 800;">{{ by_status["в обробці"] }}</div>
+        </div>
+        <div style="background: var(--primary-light); padding: 16px; border-radius: 10px; color: var(--primary);">
+            <div style="font-size: 0.9rem;">Завершено з талоном</div>
+            <div style="font-size: 1.6rem; font-weight: 800;">{{ completed_with_tickets }}</div>
+        </div>
+    </div>
+    <p style="margin-top: 18px; color: var(--muted);">
+        Середній час обробки заявки: <strong>{{ avg_hours if avg_hours is not none else "ще недостатньо даних" }}</strong>
+    </p>
+</div>
+{% endblock %}
